@@ -1,0 +1,95 @@
+{
+  "projectType": "saas",
+  "projectName": "NetPad",
+  "projectDescription": "A cross-platform, open-source C# editor and playground that lets you write, run, and visualize C# scripts instantly — without creating a project.",
+  "theme": "palm",
+  "primaryColor": "#097bbb",
+  "lightColor": null,
+  "darkColor": null,
+  "navigation": {
+    "tabs": [
+      {
+        "tab": "Documentation",
+        "groups": [
+          {
+            "group": "Get Started",
+            "pages": [
+              "introduction",
+              "installation",
+              "quickstart"
+            ]
+          },
+          {
+            "group": "Scripting",
+            "pages": [
+              "scripting/writing-scripts",
+              "scripting/dotnet-sdk",
+              "scripting/nuget-assemblies"
+            ]
+          },
+          {
+            "group": "Output & Visualization",
+            "pages": [
+              "output/dump",
+              "output/util",
+              "output/styling"
+            ]
+          },
+          {
+            "group": "Data Connections",
+            "pages": [
+              "data/connections",
+              "data/querying"
+            ]
+          },
+          {
+            "group": "Editor",
+            "pages": [
+              "editor/overview",
+              "editor/code-intelligence"
+            ]
+          },
+          {
+            "group": "CLI",
+            "pages": [
+              "cli/overview",
+              "cli/commands"
+            ]
+          },
+          {
+            "group": "Help",
+            "pages": [
+              "troubleshooting",
+              "contributing"
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "keyFeatures": [
+    "Instant C# script execution without project setup",
+    "Full code intelligence via OmniSharp (IntelliSense, diagnostics, refactoring)",
+    "Rich data visualization with the Dump() API",
+    "Database querying via LINQ or SQL with Entity Framework Core (MSSQL, PostgreSQL, SQLite, MySQL, MariaDB, Oracle)",
+    "NuGet package and assembly references per script",
+    "Per-script .NET SDK version selection",
+    "npad CLI for running scripts from the terminal or CI pipelines",
+    "Cross-platform: runs as Electron desktop app, native Tauri app, or in a web browser",
+    "User secrets management",
+    "IL Viewer and Syntax Tree Visualizer"
+  ],
+  "publicApiSurface": [
+    ".Dump() extension method",
+    "Util.Dump()",
+    "Util.Cache.GetOrAdd()",
+    "Util.Secrets.Get()",
+    "Util.Protect() / Util.Unprotect()",
+    "Util.OpenFile() / Util.OpenUrl() / Util.OpenDirectory()",
+    "Util.RawHtml()",
+    "Util.Environment / Util.Script / Util.Stopwatch",
+    "DataContext (EF Core DbContext for database connections)",
+    "npad run / npad new / npad list / npad show / npad cache / npad logs / npad settings",
+    "NetPad.Media.Image / Audio / Video"
+  ]
+}

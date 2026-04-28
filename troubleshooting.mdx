@@ -1,0 +1,76 @@
+---
+title: "Troubleshooting NetPad"
+description: "Solutions to common NetPad issues including SDK detection, IntelliSense failures, macOS gatekeeper blocks, and Windows startup errors."
+---
+
+NetPad runs on a variety of platforms and configurations, so some setups require extra attention. This page covers the most frequently reported issues. If your problem isn't listed here, check the GitHub issue tracker or ask on Discord — someone may have already solved the same thing.
+
+## How to get help
+
+If you can't find a solution below:
+
+- [Search existing GitHub issues](https://github.com/tareqimbasher/NetPad/issues) — many problems have already been reported and resolved.
+- [Open a new GitHub issue](https://github.com/tareqimbasher/NetPad/issues) with steps to reproduce and your environment details.
+- Join the [NetPad Discord server](https://discord.gg/FrgzNBYQFW) for community support and announcements.
+
+## Common issues
+
+<AccordionGroup>
+  <Accordion title="NetPad cannot find my .NET SDK installation">
+    NetPad needs to locate a compatible .NET SDK to compile and run scripts. If it reports that no SDK can be found, see the [.NET SDK](/scripting/dotnet-sdk) page for how NetPad discovers the SDK and how to point it to the correct installation.
+  </Accordion>
+
+  <Accordion title="IntelliSense or OmniSharp stops working">
+    Code intelligence is powered by the OmniSharp language server. If IntelliSense stops responding or diagnostics disappear, restart the server without restarting NetPad:
+
+    1. Open the command palette with **F1**.
+    2. Run **Developer: Restart OmniSharp Server**.
+
+    If the problem persists after restarting OmniSharp, restart NetPad itself to perform a full reset of the language server process.
+  </Accordion>
+
+  <Accordion title="NetPad is damaged and can't be opened (macOS)">
+    macOS Gatekeeper blocks unsigned applications by default. Because NetPad is not yet a notarized app, you may see a message saying _"NetPad is damaged and can't be opened."_
+
+    To allow NetPad to run, open a terminal and execute the following command, replacing the path with the actual location of your NetPad app bundle:
+
+    <Warning>
+      This command removes the quarantine attribute that macOS applied when you downloaded the app. Only run it on a copy of NetPad downloaded from the [official releases](https://github.com/tareqimbasher/NetPad/releases).
+    </Warning>
+
+    ```bash
+    xattr -cr /path/to/NetPad.app
+    ```
+
+    NetPad will open normally after running this command.
+  </Accordion>
+
+  <Accordion title="NetPad vNext is flagged as a virus or trojan on Windows">
+    This is a [known upstream issue with Tauri](https://github.com/tauri-apps/tauri/issues/2486), the framework used to build the vNext desktop shell. Windows Defender may incorrectly flag the Tauri-packaged executable.
+
+    There are **no** viruses or trojans in NetPad. To resolve the false positive, add an exclusion for the NetPad executable or its directory in Windows Defender:
+
+    1. Open **Windows Security** > **Virus & threat protection**.
+    2. Under **Virus & threat protection settings**, select **Add or remove exclusions**.
+    3. Add the NetPad installation folder as an exclusion.
+  </Accordion>
+
+  <Accordion title="NetPad does not start on Windows — Error: listen EACCES: permission denied">
+    This error means the port NetPad needs is blocked by a Windows networking issue. Two approaches have resolved this for other users:
+
+    **Option 1 — Reset a network interface**
+
+    Disable and then re-enable one or more of your network interfaces. See [issue #159](https://github.com/tareqimbasher/NetPad/issues/159) and [issue #111](https://github.com/tareqimbasher/NetPad/issues/111) for context.
+
+    **Option 2 — Restart winnat**
+
+    Restart the Windows NAT driver from an elevated command prompt:
+
+    ```bash
+    net stop winnat
+    net start winnat
+    ```
+
+    See [this Stack Overflow answer](https://stackoverflow.com/a/67968597) for more detail on why this works.
+  </Accordion>
+</AccordionGroup>

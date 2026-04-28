@@ -1,0 +1,112 @@
+---
+title: "Setting up database connections"
+description: "Learn how to add and manage database connections in NetPad using Entity Framework Core, with support for MSSQL, PostgreSQL, SQLite, MySQL, MariaDB, and Oracle."
+---
+
+NetPad connects scripts to databases through Entity Framework Core, letting you query, insert, and update data directly from your scripts. Connections are managed from the **Connections** explorer pane and are available instantly once configured. While the connection system is designed to support a wide variety of data sources (databases, flat files, and more), database connections are currently supported.
+
+## Supported database providers
+
+NetPad supports the following database providers via EF Core:
+
+- Microsoft SQL Server
+- PostgreSQL
+- SQLite
+- MySQL
+- MariaDB
+- Oracle DB
+
+## Requirements
+
+You need the `dotnet-ef` tool installed before you can use database connections:
+
+```bash
+dotnet tool install --global dotnet-ef
+```
+
+<Warning>
+  Database connections require EF Core tools version 6 or later. Earlier versions are not supported.
+</Warning>
+
+## Adding a database connection
+
+<Steps>
+  <Step title="Open the Add Database dialog">
+    In the **Connections** explorer pane, click the **Add Database** button.
+  </Step>
+  <Step title="Fill in connection details">
+    Enter the connection details for your database, including the host, port, database name, and credentials.
+  </Step>
+  <Step title="Save and scaffold">
+    Click **Save** to store your settings. NetPad will automatically scaffold the connection using `dotnet-ef`, generating a `DbContext` that is immediately available in your scripts.
+  </Step>
+</Steps>
+
+## Database server connections
+
+Instead of configuring each database individually, you can add a database server and choose which databases on that server to scaffold and use. All databases under a server share the same connection and scaffolding settings, so you only need to configure these once.
+
+Server connections are supported for server-based providers:
+
+- Microsoft SQL Server
+- PostgreSQL
+- MySQL
+- MariaDB
+
+<Steps>
+  <Step title="Open the Add Server dialog">
+    In the **Connections** explorer pane, click the **Add Server** button.
+  </Step>
+  <Step title="Enter server connection details">
+    Provide the host, port, and credentials for your database server.
+  </Step>
+  <Step title="Load available databases">
+    Click **Load Databases** to fetch the list of databases available on the server.
+  </Step>
+  <Step title="Select databases and save">
+    Choose the databases you want to scaffold, then click **Save**. The selected databases will appear grouped under the server in the **Connections** explorer pane.
+  </Step>
+</Steps>
+
+You can right-click a server in the explorer to access additional options:
+
+- **Refresh All** — re-scaffold all databases on the server
+- **Properties** — edit the server's connection details
+- **Delete Server** — remove the server and all its associated database connections
+
+When you update a server's connection details (host, port, or credentials), all of its databases are automatically refreshed.
+
+## Using a connection in a script
+
+There are three ways to attach a database connection to a script:
+
+- **Drag and drop** a connection from the **Connections** explorer pane onto an open script.
+- Use the **Connections** dropdown in the toolbar to select an active connection for the current script.
+- **Right-click** a connection in the explorer and select **Use in Current Script**.
+
+## Schema caching
+
+After a `DbContext` is generated for a connection, it is cached for reuse. The first time a cached connection is used after restarting NetPad, its schema is validated against the live database. If the schema has changed, the `DbContext` is automatically re-scaffolded and the cache is updated.
+
+You can also manually trigger a re-scaffold at any time by right-clicking a connection and selecting **Refresh**.
+
+<AccordionGroup>
+  <Accordion title="How cache invalidation works per database">
+    Each database provider uses a different strategy to detect schema changes. On first scaffold, NetPad stores schema-specific metadata. On subsequent starts, it recalculates and compares that metadata — only re-scaffolding when a difference is found.
+
+    | Database | Metadata used for comparison |
+    |:---|:---|
+    | Microsoft SQL Server | The date of the last modified user-created object, queried via `SELECT max(modify_date) FROM sys.objects WHERE is_ms_shipped = 'False' AND type IN ('F', 'PK', 'U', 'V')` |
+    | PostgreSQL | An MD5 hash of table schema, column names, nullability, data types, and identity info from `information_schema.columns`, excluding system schemas |
+    | SQLite | An MD5 hash of the result of `SELECT sql FROM sqlite_schema` |
+    | MySQL / MariaDB | An MD5 hash of table schema, column names, nullability, and data types from `information_schema.columns`, excluding system schemas |
+  </Accordion>
+</AccordionGroup>
+
+## Compiled models
+
+For connections with very large models (typically hundreds to thousands of entity types and relationships), compiled models can significantly reduce script startup time. You can enable this option in the **Scaffolding** tab of the connection properties dialog.
+
+<Note>
+  Compiled models are not beneficial for smaller models and come with some limitations. See the [Microsoft EF Core documentation](https://learn.microsoft.com/en-us/ef/core/performance/advanced-performance-topics?tabs=with-di%2Cexpression-api-with-constant#compiled-models) for details on when to use them and what constraints apply.
+</Note>

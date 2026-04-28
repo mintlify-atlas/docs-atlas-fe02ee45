@@ -1,0 +1,75 @@
+---
+title: "NetPad editor features and configuration"
+description: "Configure the Monaco-based editor in NetPad: themes, Vim keybindings, IL Viewer, Syntax Tree Visualizer, and User Secrets management."
+---
+
+NetPad uses the [Monaco editor](https://github.com/microsoft/monaco-editor) — the same editor that powers Visual Studio Code. It delivers a full-featured editing experience with first-class C# support, including syntax highlighting, code folding, minimap, and all the keybindings and behaviours you already know from VS Code.
+
+## Configuring the editor
+
+Open the editor configuration by navigating to **Settings > Editor**. The settings panel shows a JSON editor where you can set any of the standard Monaco editor options. Changes are applied as a live preview, so you can see how your main editor will behave before saving.
+
+For a complete list of available options, see the [Monaco IEditorOptions reference](https://microsoft.github.io/monaco-editor/typedoc/interfaces/editor.IEditorOptions.html).
+
+A minimal starting configuration looks like this:
+
+```json
+{
+  "cursorBlinking": "smooth",
+  "lineNumbers": "on",
+  "wordWrap": "off",
+  "mouseWheelZoom": true,
+  "minimap": {
+    "enabled": false
+  }
+}
+```
+
+## Editor themes
+
+NetPad ships with a selection of predefined editor themes available under **Settings > Editor**. These are powered by the [monaco-themes](https://github.com/brijeshb42/monaco-themes) project and cover popular palettes such as Dracula, Monokai, Solarized, and many more.
+
+You can also fine-tune any selected theme with the `themeCustomizations` property directly in the editor config JSON. This lets you override individual token colors and background colors without creating a fully custom theme.
+
+<Note>
+  For full details on theming — including CSS variable overrides for the broader NetPad UI — see [Styling](/output/styling).
+</Note>
+
+## Vim keybindings
+
+Vim mode is supported in the NetPad editor. To enable it, add `"vim": true` to your editor configuration in **Settings > Editor**:
+
+```json
+{
+  "vim": true
+}
+```
+
+You can also toggle Vim mode on and off using the keyboard shortcut shown in the Settings panel. When Vim mode is active, a status bar indicator displays your current Vim mode (Normal, Insert, Visual, etc.).
+
+## IL Viewer
+
+The IL Viewer lets you inspect the intermediate language (IL) generated from your script without leaving NetPad. It is available in the **Code** pane, accessible from the view tabs in the editor area.
+
+This is useful for understanding how the C# compiler translates your code, verifying that optimizations are applied, or diagnosing unexpected runtime behavior at the IL level.
+
+## Syntax Tree Visualizer
+
+The **Syntax Tree Visualizer** is a code analysis tool built into NetPad. It shows the Roslyn syntax tree for your script, letting you explore how the compiler parses each expression, statement, and declaration. Access it from the **Code** pane alongside the IL Viewer.
+
+## User Secrets pane
+
+NetPad includes a **User Secrets** manager for storing sensitive values (connection strings, API keys, etc.) outside your script source. Access it from the dedicated User Secrets pane in the editor area, or read secrets programmatically in your scripts via `Util.Secrets`.
+
+<Note>
+  For documentation on `Util.Secrets` and the full Util API, see [Util](/output/util).
+</Note>
+
+<CardGroup cols={2}>
+  <Card title="Code intelligence" icon="brain" href="/editor/code-intelligence">
+    Learn about OmniSharp-powered IntelliSense, diagnostics, refactoring, and more.
+  </Card>
+  <Card title="Styling" icon="palette" href="/output/styling">
+    Customize editor themes, CSS variables, and the NetPad UI appearance.
+  </Card>
+</CardGroup>

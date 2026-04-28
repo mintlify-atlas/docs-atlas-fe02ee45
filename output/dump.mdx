@@ -1,0 +1,223 @@
+---
+title: "Visualizing output with Dump()"
+description: "The Dump() extension method lets you visualize any object, collection, media file, or HTML in the NetPad output pane, with options for titles, CSS classes, auto-clear, and syntax highlighting."
+---
+
+`Dump()` is the primary way to inspect and visualize data while running a NetPad script. Call it on any value or object and the result appears immediately in the output pane — no `Console.WriteLine` required.
+
+## Basic usage
+
+Call `.Dump()` on any value to render it in the output pane:
+
+```csharp
+"some text".Dump();
+DateTime.Now.Dump();
+new MyClass().Dump();
+new List<MyClass> { new MyClass() }.Dump();
+```
+
+`Dump()` returns the value it was called on, so it works inline without interrupting your code:
+
+```csharp
+var personsOver30 = Persons.Where(p => p.Age > 30).Dump();
+```
+
+You can also chain it mid-expression:
+
+```csharp
+var names = Persons
+  .Where(p => p.Age > 30)
+  .Dump()
+  .Select(p => p.Name);
+```
+
+## Parameters
+
+All parameters on `Dump()` are optional and can be combined freely.
+
+<ParamField path="title" type="string">
+  Displays a title above the output block.
+
+  ```csharp
+  Persons.Where(p => p.Age > 30).Dump("Persons above the age of 30");
+  ```
+</ParamField>
+
+<ParamField path="css" type="string">
+  One or more CSS class names to apply to the output container. Bootstrap v5 utility classes are supported, and you can define your own classes in **Settings > Styles**.
+
+  ```csharp
+  Logs.Where(l => l.Level == "WRN").Dump(css: "card text-bg-warning w-25");
+  ```
+</ParamField>
+
+<ParamField path="clear" type="int">
+  Removes the output block after the specified number of milliseconds. Useful for live-updating values in a loop.
+
+  ```csharp
+  while (true)
+  {
+      Stocks.First(s => s.Name == "AAPL").Dump(clear: 2000);
+      await Task.Delay(2010);
+  }
+  ```
+</ParamField>
+
+<ParamField path="code" type="string">
+  Syntax-highlights the output string using the given [highlight.js](https://github.com/highlightjs/highlight.js) language code. Use `"auto"` to let highlight.js detect the language automatically.
+
+  ```csharp
+  """
+  <root>
+    <list>
+      <item>Airplane</item>
+      <item>Broom</item>
+      <item>Carpet</item>
+    </list>
+  </parent>
+  """.Dump(code: "xml");
+  ```
+</ParamField>
+
+## Dumping media files
+
+Use the `Image`, `Audio`, and `Video` types from the `NetPad.Media` namespace to render media directly in the output pane.
+
+```csharp
+using NetPad.Media;
+
+new Image("/path/to/image.png").Dump();
+Image.FromPath("/path/to/image.png").Dump();
+Image.FromUri(new Uri("https://web.com/image.png")).Dump();
+Image.FromBase64("data:image/png;base64,/9j/4AAQSkZJRgABAQAA...").Dump();
+Image.FromBytes(File.ReadAllBytes("/path/to/image.png"), "image/png").Dump();
+
+// Same API applies to Audio and Video
+Audio.FromPath("/path/to/audio.mp3").Dump();
+Video.FromPath("/path/to/video.mp4").Dump();
+```
+
+<Note>
+  `FromBytes` converts the source to a Base64 string internally. For large files, prefer `FromPath` or `FromUri` where possible.
+</Note>
+
+### Sizing
+
+Media renders at its original size by default. Set `DisplayWidth` and `DisplayHeight` directly on the object or via extension methods:
+
+```csharp
+// Object initializer
+new Image("/path/to/img.png")
+{
+    DisplayWidth = "128px",
+    DisplayHeight = "128px"
+}.Dump();
+
+// Extension methods — individually or together
+Image.FromPath("/path/to/img.png")
+    .WithDisplayWidth("100%")
+    .WithDisplayHeight("400px");
+
+Image.FromPath("/path/to/img.png").WithDisplaySize("100%", "400px");
+```
+
+### Opening media files
+
+`Image`, `Audio`, and `Video` all inherit from `MediaFile`, which provides two utility methods for opening the file with the system's default application:
+
+```csharp
+var image = Image.FromPath("/path/to/image.png");
+
+// Opens immediately and returns
+image.Open();
+
+// Opens and waits for the application to exit
+image.OpenAndWait();
+```
+
+## Dumping HTML
+
+You can dump arbitrary HTML to build interactive output views. Use `TextNode.RawText()` with the `O2Html` and `O2Html.Dom` namespaces, or the convenience method `Util.RawHtml()`:
+
+```csharp
+TextNode.RawText("<h1>Heading 1</h1>").Dump();
+
+// Using Util
+Util.RawHtml("<h1>Heading 1</h1>");
+```
+
+The `O2Html` API also provides a fluent `Element` builder and full `HtmlDocument` support for more complex scenarios. Here is an example that builds and dumps an interactive form:
+
+```csharp
+var form = new Element("form")
+    .SetAttribute("type", "submit")
+    .SetAttribute("onsubmit", "return false;")
+    .SetAttribute("style", "max-width: 300px; padding: 1rem; border: 2px solid grey; border-radius: 3px");
+
+form.AddAndGetElement("label")
+    .AddClass("form-label")
+    .SetAttribute("for", "firstName")
+    .AddText("First Name");
+
+form.AddAndGetElement("input")
+    .SetId("firstName")
+    .AddClass("form-control")
+    .SetAttribute("type", "text")
+    .SetAttribute("placeholder", "Your first name...");
+
+form.AddAndGetElement("button")
+    .SetId("submit-btn")
+    .AddClass("btn btn-primary mt-3")
+    .AddText("<i class=\"fa fa-solid fa-search\"></i> Submit");
+
+form.AddDivider()
+    .AddAndGetElement("p")
+    .AddClass("m-3")
+    .AddChild(HtmlSerializer.Serialize(new { Name = "John Doe", Age = 35 }));
+
+form.Dump();
+
+TextNode.RawText("""
+<script>
+  (function() {
+      document.getElementById("submit-btn").addEventListener("click", () => {
+        const name = document.getElementById("firstName").value;
+        if (!name) {
+            alert("Please enter your name.");
+            return;
+        }
+        alert("Submitted. Thank you, " + name + "!");
+      });
+  })();
+</script>
+""").Dump();
+```
+
+## `Span<T>` and `ReadOnlySpan<T>`
+
+Dumping a `Span<T>` or `ReadOnlySpan<T>` only shows the full contents when the span is dumped directly. When a span is a nested property inside another object, only basic type info is rendered.
+
+```csharp
+var span = new Span<byte>();
+span.Dump(); // shows Span contents
+
+var myObject = new MyObject
+{
+    SpanProperty = new Span<byte>() // shows basic info only
+}.Dump();
+```
+
+## Customizing Dump() settings
+
+Two serialization limits control how deeply `Dump()` inspects values. Both are configurable in **Settings > Results > Serialization**:
+
+- **Max Depth** — how many levels deep object graphs are serialized before truncating.
+- **Max Collection Length** — how many items are serialized from a collection before truncating.
+
+<Warning>
+  Setting either limit to a very large number can cause significant performance problems, especially with deeply nested or very large data structures.
+</Warning>
+
+<Note>
+  You can also call `Util.Dump()` as a static alternative to the extension method if you prefer not to use extension method syntax. See the [Util class reference](/output/util) for the full method signature.
+</Note>

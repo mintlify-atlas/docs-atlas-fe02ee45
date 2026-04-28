@@ -1,133 +1,59 @@
 ---
-title: "Introduction"
-description: "Welcome to the new home for your documentation"
-icon: 'star'
+title: "NetPad: C# Editor and Playground"
+description: "NetPad is a cross-platform, open-source C# playground. Write, run, and visualize C# scripts instantly — no project setup required."
 ---
 
-## Setting up
+NetPad is a cross-platform C# editor and playground that lets you run code instantly, without creating or managing a .NET project. Open NetPad, write C# code, hit **Run**, and see output immediately. It's an open-source alternative to LINQPad that runs as a native desktop app or in a web browser.
 
-Get your documentation site up and running in minutes.
-
-<Card
-  title="Start here"
-  icon="rocket"
-  href="/quickstart"
-  horizontal
->
-  Follow our three step quickstart guide.
-</Card>
-
-## Make it yours
-
-Design a docs site that looks great and empowers your users.
-
-<Columns cols={2}>
-  <Card
-    title="Edit locally"
-    icon="pen-to-square"
-    href="/development"
-  >
-    Edit your docs locally and preview them in real time.
+<CardGroup cols={2}>
+  <Card title="Installation" icon="download" href="/installation">
+    Download NetPad for Windows, macOS, or Linux — or install via package managers
   </Card>
-  <Card
-    title="Customize your site"
-    icon="palette"
-    href="/essentials/settings"
-  >
-    Customize the design and colors of your site to match your brand.
+  <Card title="Quickstart" icon="rocket" href="/quickstart">
+    Write and run your first C# script in under two minutes
   </Card>
-    <Card
-    title="Set up navigation"
-    icon="map"
-    href="/essentials/navigation"
-  >
-    Organize your docs to help users find what they need and succeed with your product.
+  <Card title="Data Connections" icon="database" href="/data/connections">
+    Query SQL Server, PostgreSQL, SQLite, MySQL, MariaDB, and Oracle with LINQ or SQL
   </Card>
-  <Card
-    title="API documentation"
-    icon="terminal"
-    href="/api-reference/introduction"
-  >
-    Auto-generate API documentation from OpenAPI specifications.
+  <Card title="CLI (npad)" icon="terminal" href="/cli/overview">
+    Run scripts from the terminal and integrate NetPad into CI pipelines
   </Card>
-</Columns>
+</CardGroup>
 
-## Create beautiful pages
+## What can you do with NetPad?
 
-Everything you need to create world-class documentation.
+<CardGroup cols={2}>
+  <Card title="Scripting" icon="code" href="/scripting/writing-scripts">
+    Write C# top-level statements, manage namespaces, and choose your .NET SDK version per script
+  </Card>
+  <Card title="Output & Visualization" icon="chart-bar" href="/output/dump">
+    Visualize any object with `Dump()`, export to Excel or HTML, and style output with CSS
+  </Card>
+  <Card title="NuGet & Assemblies" icon="box" href="/scripting/nuget-assemblies">
+    Add NuGet packages and reference your own assemblies directly in scripts
+  </Card>
+  <Card title="Editor" icon="pen-to-square" href="/editor/overview">
+    Monaco-powered editor with full OmniSharp code intelligence, Vim keybindings, and IL Viewer
+  </Card>
+</CardGroup>
 
-<Columns cols={2}>
-  <Card
-    title="Write with MDX"
-    icon="pen-fancy"
-    href="/essentials/markdown"
-  >
-    Use MDX to style your docs pages.
-  </Card>
-  <Card
-    title="Code samples"
-    icon="code"
-    href="/essentials/code"
-  >
-    Add sample code to demonstrate how to use your product.
-  </Card>
-  <Card
-    title="Images"
-    icon="image"
-    href="/essentials/images"
-  >
-    Display images and other media.
-  </Card>
-  <Card
-    title="Reusable snippets"
-    icon="recycle"
-    href="/essentials/reusable-snippets"
-  >
-    Write once and reuse across your docs.
-  </Card>
-</Columns>
+## Get started in minutes
 
-## Make your content agent ready
+<Steps>
+  <Step title="Install NetPad">
+    Download the installer for your platform from the [Releases page](https://github.com/tareqimbasher/NetPad/releases), or use a package manager like `winget` or `yay`.
+  </Step>
+  <Step title="Install a .NET SDK">
+    NetPad requires [.NET SDK v6 or later](https://dotnet.microsoft.com/en-us/download). If you already have .NET installed, you're ready to go.
+  </Step>
+  <Step title="Write and run a script">
+    Open NetPad, type some C# code in the editor, and click **Run**. Output appears in the results pane immediately.
+  </Step>
+  <Step title="Explore features">
+    Add a database connection, install a NuGet package, or try the `npad` CLI to run scripts from your terminal.
+  </Step>
+</Steps>
 
-Make your docs work for humans and AI agents alike.
-
-<Columns cols={2}>
-  <Card
-    title="Prompt component"
-    icon="robot"
-    href="/agent-ready/prompt"
-  >
-    Embed shareable AI prompts readers can copy or open in Cursor.
-  </Card>
-  <Card
-    title="Visibility"
-    icon="eye"
-    href="/agent-ready/visibility"
-  >
-    Show different content to humans and agents reading your docs.
-  </Card>
-  <Card
-    title="Contextual menu"
-    icon="bolt"
-    href="/agent-ready/contextual"
-  >
-    Give readers one-click access to Claude, ChatGPT, Cursor, and more.
-  </Card>
-  <Card
-    title="AI coding tools"
-    icon="wand-magic-sparkles"
-    href="/ai-tools/claude-code"
-  >
-    Set up Claude Code, Cursor, or Windsurf with Mintlify's skill.
-  </Card>
-</Columns>
-
-## Need inspiration?
-
-<Card
-  title="See complete examples"
-  icon="stars"
-  href="https://mintlify.com/customers"
->
-  Browse our showcase of exceptional documentation sites.
-</Card>
+<Note>
+  NetPad also runs in a web browser — no desktop app required. See [Installation](/installation) for all deployment options.
+</Note>

@@ -1,0 +1,51 @@
+---
+title: "NetPad CLI: run scripts from the terminal"
+description: "Install npad, a standalone .NET tool that runs NetPad scripts from the terminal without the desktop app. Automate tasks and integrate scripts into CI pipelines."
+---
+
+`npad` brings the power of NetPad to your terminal. It executes NetPad scripts or plain C# files directly from the command line, making it easy to automate tasks or integrate scripts into other tools and CI pipelines. `npad` is a standalone tool — it does not require the NetPad desktop app to be installed.
+
+## Installation
+
+Install `npad` as a global .NET tool:
+
+```bash
+dotnet tool install -g netpad.cli
+```
+
+To update to the latest version:
+
+```bash
+dotnet tool update -g netpad.cli
+```
+
+<Note>Requires .NET SDK 6.0 or newer.</Note>
+
+## Quick examples
+
+```bash
+npad myscript                          # run a script from your library by name
+npad /path/to/script.netpad            # run a script by path
+npad -e 'Console.WriteLine("Hi")'      # run inline code
+echo 'var x = 1; x.Dump();' | npad     # pipe from stdin
+npad new myscript                      # create a new script
+npad list                              # list scripts in your library
+npad cache clear                       # clear the build cache
+```
+
+## Commands overview
+
+| Command | Description |
+|---------|-------------|
+| `run` | Run a script or plain text file (default command) |
+| `new` | Create a new script |
+| `list` | List scripts in your library (alias: `ls`) |
+| `show` | Inspect a script's metadata and source code |
+| `info` | Display information about NetPad and the environment |
+| `cache` | Manage the script build cache |
+| `logs` | Manage NetPad log files (alias: `log`) |
+| `settings` | View or edit NetPad settings |
+
+Global options: `-h` / `--help` works with any command; `--version` prints version info. The `run` command is the default — you can omit it and pass a script path or name directly (e.g. `npad myscript`).
+
+For full syntax and all options for each command, see the [command reference](/cli/commands).

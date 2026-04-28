@@ -1,0 +1,83 @@
+---
+title: "Install NetPad"
+description: "Download and install NetPad on Windows, macOS, or Linux. Available as Electron or native Tauri desktop app, and as a web application."
+---
+
+NetPad provides official installers for Windows, macOS, and Linux, as well as community-maintained packages for common package managers. Pick the variant and install method that works best for your platform.
+
+## Download options
+
+NetPad ships in two variants that share the same features and are equally maintained:
+
+- **Electron (stable)** — the current default release, packaged using ElectronSharp. Installer filenames start with `netpad`.
+- **Native / vNext** — a lighter build using [Tauri](https://tauri.app/) instead of Electron, resulting in a smaller package that uses fewer system resources. Installer filenames start with `netpad_vnext`. This variant is planned to become the primary release.
+
+### Official installers
+
+Download the latest installer for your platform from the [GitHub Releases](https://github.com/tareqimbasher/NetPad/releases) page. Installers are available for Windows, macOS, and Linux for both variants.
+
+### Community packages
+
+<Tabs>
+  <Tab title="Windows">
+    Install via [winget](https://learn.microsoft.com/en-us/windows/package-manager/winget/):
+
+    **Electron (stable)**
+    ```bash
+    winget install --id=TareqImbasher.NetPad -e
+    ```
+
+    **Native (vNext)**
+    ```bash
+    winget install --id=TareqImbasher.NetPad.vNext -e
+    ```
+  </Tab>
+  <Tab title="Linux (AUR)">
+    Install via [yay](https://github.com/Jguer/yay) or another AUR helper:
+
+    **Electron (stable)**
+    ```bash
+    yay -S netpad-bin
+    ```
+
+    **Native (vNext)**
+    ```bash
+    yay -S netpad-vnext-bin
+    ```
+
+    These packages are maintained by community members, not the NetPad project.
+  </Tab>
+</Tabs>
+
+## macOS note
+
+<Warning>
+macOS may block NetPad from opening because the app is not signed by an identified developer. If you see a message that **"NetPad is damaged and can't be opened"**, run the following command in Terminal after moving the app to your Applications folder:
+
+```bash
+xattr -cr /path/to/NetPad.app
+```
+
+Replace `/path/to/NetPad.app` with the actual path where you placed the app.
+</Warning>
+
+## Windows (vNext) note
+
+<Note>
+Windows Defender or other antivirus tools may flag the Native (vNext) installer with a false virus or trojan detection. This is a known issue with Tauri-based apps and is a false positive. To resolve it, add a Windows Defender exclusion for the NetPad installer or installation directory before running the installer.
+</Note>
+
+## Requirements
+
+Before running NetPad, make sure the following are installed:
+
+- [.NET SDK](https://dotnet.microsoft.com/en-us/download) v6 or later — required for all script execution
+- [EF Core tools](https://learn.microsoft.com/en-us/ef/core/cli/dotnet) — required only if you plan to use database connections:
+
+```bash
+dotnet tool install --global dotnet-ef
+```
+
+## Updates
+
+NetPad checks for updates each time you start the application and displays a notification when a new version is available. Automatic updates are not yet supported; to update, download and install the new version from the [Releases](https://github.com/tareqimbasher/NetPad/releases) page.

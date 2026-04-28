@@ -1,0 +1,90 @@
+---
+title: "Querying databases with LINQ and SQL"
+description: "Use Entity Framework Core and LINQ in NetPad scripts to query, insert, and update data via an auto-generated DbContext attached to your connection."
+---
+
+When you attach a database connection to a script, NetPad scaffolds it using EF Core and generates a `DbContext` for that database. Your script gains full access to this context, letting you query and manipulate data using LINQ directly inside the script editor.
+
+## Using DataContext
+
+The generated `DbContext` is exposed in your script through the `DataContext` property. You can use it to access entity sets and call EF Core methods:
+
+```csharp
+DataContext.AspNetRoles.Where(...).Dump();
+DataContext.AspNetRoles.Add(...);
+DataContext.SaveChanges();
+```
+
+## Shorthand access
+
+For convenience, `DbSet<T>` properties and common `DbContext` methods are also available directly — you don't need to go through `DataContext` every time:
+
+```csharp
+AspNetRoles.Where(...).Dump();
+AspNetRoles.Add(...);
+SaveChanges();
+```
+
+## Configuring the DbContext
+
+Your script program inherits from the generated `DbContext`, so you can override and customize its behavior. Because scripts use top-level statements, any overrides must be placed in a `partial class Program` block:
+
+```csharp
+var role = AspNetRoles.First(...);
+role.Name = "NewRoleName";
+SaveChanges();
+
+partial class Program
+{
+    public override int SaveChanges(bool acceptAllChangesOnSuccess)
+    {
+        return base.SaveChanges(acceptAllChangesOnSuccess);
+    }
+
+    public override Task<int> SaveChangesAsync(bool acceptAllChangesOnSuccess, CancellationToken cancellationToken = default)
+    {
+        return base.SaveChangesAsync(acceptAllChangesOnSuccess, cancellationToken);
+    }
+
+    protected override void OnModelCreating(ModelBuilder modelBuilder)
+    {
+        base.OnModelCreating(modelBuilder);
+    }
+
+    partial void OnConfiguringPartial(DbContextOptionsBuilder optionsBuilder)
+    {
+       // Your code
+    }
+}
+```
+
+<Note>
+  Scripts in NetPad are Top-Level Statements, which run in a static context. This means you cannot directly override `DbContext` methods at the top level. Place any overrides inside the `partial class Program` block as shown above.
+</Note>
+
+## LINQ querying examples
+
+The following examples show common patterns for querying data in a NetPad script:
+
+```csharp
+// Filter
+Customers.Where(c => c.Country == "USA").Dump();
+
+// Order and take
+Products.OrderBy(p => p.Price).Take(10).Dump("Cheapest products");
+
+// Join
+Orders
+  .Where(o => o.TotalAmount > 100)
+  .Join(Customers, o => o.CustomerId, c => c.Id, (o, c) => new { o.Id, c.Name, o.TotalAmount })
+  .Dump("Large orders");
+```
+
+<CardGroup cols={2}>
+  <Card title="Database connections" icon="database" href="/data/connections">
+    Add and manage database connections, server connections, and schema caching.
+  </Card>
+  <Card title="Dumping output" icon="terminal" href="/output/dump">
+    Use `.Dump()` to visualize query results and other values in the output panel.
+  </Card>
+</CardGroup>

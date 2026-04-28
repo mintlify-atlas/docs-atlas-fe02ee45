@@ -1,0 +1,75 @@
+---
+title: ".NET SDK selection in NetPad"
+description: "Understand how NetPad detects installed .NET SDKs, select a per-script SDK version, and manually configure the installation path."
+---
+
+NetPad supports .NET SDK v6 and later. If you have multiple SDK versions installed — even across different installation directories — NetPad detects them all and lets you choose which one to use on a per-script basis. This makes it easy to experiment with new .NET versions alongside your existing work.
+
+<Warning>
+  NetPad does not install a .NET SDK for you. You must install at least one .NET SDK v6 or later before running scripts.
+</Warning>
+
+## Changing the SDK for a script
+
+Each script independently tracks its target SDK version. To change it:
+
+1. Open the script you want to configure.
+2. Click the **SDK** dropdown in the toolbar.
+3. Select the SDK version you want to use.
+
+The change takes effect the next time you run the script.
+
+## Auto-detection
+
+NetPad searches all known .NET installation locations and aggregates SDKs from every valid installation it finds. When running a script, NetPad automatically uses the installation that contains the matching SDK for the script's configured target framework.
+
+Locations are checked in the following priority order:
+
+1. **User setting** — the path configured in **Settings > General > Folders > .NET SDK** (see [Manual configuration](#manual-configuration) below).
+2. **Environment variables** — `DOTNET_ROOT` and `DOTNET_INSTALL_DIR`.
+3. **User-level installation** — `{HomeDirectory}/.dotnet`.
+4. **System-level installations:**
+
+<Tabs>
+  <Tab title="Windows">
+    - `C:\Program Files\dotnet\x64`
+    - `C:\Program Files\dotnet`
+  </Tab>
+  <Tab title="Linux / macOS">
+    - `/usr/local/share/dotnet`
+    - `/usr/share/dotnet`
+    - `/usr/lib/dotnet`
+    - `/usr/lib64/dotnet`
+    - `/opt/dotnet`
+  </Tab>
+</Tabs>
+
+5. **PATH fallback** — if none of the above locations are valid, NetPad will attempt to execute `dotnet` from your `$PATH` and use it if found.
+
+## Manual configuration
+
+You can tell NetPad which .NET installation to prioritize by going to **Settings > General > Folders** and setting the full path to your .NET SDK installation directory in the **.NET SDK** field.
+
+This path is checked first during auto-detection, but SDKs from other valid installation locations will still be discovered and remain available for selection.
+
+## Troubleshooting SDK detection
+
+If NetPad reports that it cannot find your .NET SDK installation, work through the following steps:
+
+<Steps>
+  <Step title="Check detected SDKs">
+    Open **Tools > App Dependency Check** to see which SDKs and installations NetPad has already detected. This is the fastest way to understand what the application can currently see.
+  </Step>
+  <Step title="Verify the installed SDK version">
+    Confirm you have at least one .NET SDK **v6 or later** installed in one of the locations listed in the [Auto-detection](#auto-detection) section above.
+  </Step>
+  <Step title="Set the path manually">
+    Navigate to **Settings > General > Folders > .NET SDK** and enter the full path to your .NET installation directory.
+  </Step>
+  <Step title="Set an environment variable">
+    Set the `DOTNET_ROOT` or `DOTNET_INSTALL_DIR` environment variable to the directory where your .NET SDK is installed, then restart NetPad.
+  </Step>
+  <Step title="Get further help">
+    If none of the above steps resolve the issue, consult the troubleshooting resources available in the NetPad community.
+  </Step>
+</Steps>

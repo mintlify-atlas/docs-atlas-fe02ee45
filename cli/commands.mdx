@@ -1,0 +1,296 @@
+---
+title: "npad CLI command and option reference"
+description: "Full reference for all npad CLI commands and options: run, new, list, show, info, cache, logs, and settings with examples for each."
+---
+
+This page is the complete reference for every `npad` command, its options, and practical usage examples. For installation and a high-level overview, see [NetPad CLI overview](/cli/overview).
+
+<AccordionGroup>
+
+<Accordion title="npad run — run a script">
+
+Runs a `.netpad` script or a plain C# text file. `run` is the default command, so you can omit it:
+
+```bash
+npad myscript.cs          # shorthand (implicit run)
+npad run myscript.cs      # explicit — same result
+```
+
+**Run a script by path:**
+
+```bash
+npad /path/to/script.netpad
+```
+
+**Run a script from your library by name:**
+
+```bash
+npad report
+```
+
+`npad` searches your library for scripts whose path contains the given name (case-insensitive). If exactly one file's basename matches, it is selected automatically; otherwise you are prompted to choose.
+
+**Select from a list (no argument):**
+
+```bash
+npad run
+```
+
+**Run a plain `.cs` file:**
+
+```bash
+npad run HelloWorld.cs
+npad run ./query.cs --connection Chinook
+```
+
+### Options
+
+| Option | Short | Description |
+|--------|-------|-------------|
+| `--eval <code>` | `-e` | Run inline code instead of (or overriding) a file |
+| `--kind <kind>` | `-k` | Override script kind: `program` or `sql` |
+| `--sdk <version>` | `-s` | Set the target .NET SDK version |
+| `--connection <name>` | `-c` | Set the data connection |
+| `--optimize` | `-O` | Enable compiler optimizations |
+| `--aspnet` | | Reference ASP.NET assemblies |
+| `--format <fmt>` | `-f` | Output format: `text`, `html`, `htmldoc`, `json` |
+| `--sql` | | Include SQL queries in output (applies to `--format json` only) |
+| `--minimal` | `-m` | Reduce padding and metadata in output |
+| `--no-cache` | | Skip the build cache entirely for this run |
+| `--rebuild` | `-b` | Rebuild even if a cached build exists; replaces the cache |
+| `--verbose` | `-v` | Emit process logs to stderr |
+
+### Output formats
+
+The default format prints colored, structured output similar to the NetPad GUI. Use `--format` to change it:
+
+- **text** — plain text; safe for redirecting to a file
+- **html** — HTML fragments for injection into a document
+- **htmldoc** — complete HTML document with basic styling
+- **json** — NDJSON (newline-delimited JSON); each `Dump()` call produces one line, works with `jq`
+
+```bash
+npad run myscript.netpad -f json | jq '.value'
+npad run -c Chinook -e "Albums.Take(3)" -f json | jq '.value[].title'
+npad run myscript.netpad -f htmldoc > report.html
+```
+
+Use `--sql` alongside `--format json` to include SQL query output:
+
+```bash
+npad run myscript.netpad --format json --sql
+```
+
+### Exit codes
+
+| Code | Meaning |
+|------|---------|
+| `0` | Script ran successfully |
+| `1` | Script started but failed (unhandled exception or non-zero exit) |
+| `2` | Script never ran (compilation error, missing SDK, bad configuration) |
+| `130` | Script was cancelled |
+
+```bash
+npad run myscript.cs && echo "passed" || echo "failed"
+```
+
+### Caching
+
+`npad` compiles your script before running it and caches the result for subsequent runs. The cache is invalidated when:
+
+1. The script's code or configuration changes.
+2. A cache-invalidating option differs from the previous run (e.g. `--sdk`, `--connection`, `--optimize`). Options like `--format` and `--minimal` do **not** invalidate the cache.
+3. A different version of `npad` is used.
+
+Set the `NETPAD_CACHE_DIR` environment variable to an absolute path to override the cache location. Run `npad info` to confirm the path in use.
+
+### Inline code
+
+Run arbitrary C# without a file using `--eval` (or `-e`):
+
+```bash
+npad -e 'Console.WriteLine("Hello World")'
+npad run -c Chinook -e "Albums.First()"
+npad run -c Chinook -e "Albums.OrderBy(a => a.RecordSales)" -m
+npad run -c Chinook -e "Employees.Where(c => c.MonthlySales > 10000)" -f json | jq '.value'
+npad run -c Chinook -e "Employees.Where(c => c.MonthlySales > 10000)" -f htmldoc > index.html
+npad run -e 'await WebApplication.CreateBuilder().Build().RunAsync("http://localhost:5000");' --aspnet -s 9 -O
+npad run -e 'new DirectoryInfo("./").GetFiles("*.json").OrderBy(f => f.LastWriteTime).Select(f => new {f.Name, f.Length})' -O -m
+npad run -e Util.Environment
+```
+
+All inline scripts share a single cache directory. If the code or a cache-invalidating option changes, a new build is started.
+
+### Piping from stdin
+
+When no script path and no `--eval` option are provided and input is piped, `npad` reads from stdin:
+
+```bash
+echo 'Console.WriteLine("Hello World")' | npad
+cat myscript.cs | npad -s 9
+curl https://example.com/script.cs | npad -c Chinook
+```
+
+</Accordion>
+
+<Accordion title="npad new — create a script">
+
+Creates a new `.netpad` script file. By default the file is created in the current directory.
+
+```bash
+npad new myscript                     # creates ./myscript.netpad
+npad new myscript.cs                  # creates a plain .cs file
+npad new myscript -l                  # creates in your script library
+npad new scripts/myscript -l          # creates in a subdirectory of your library
+npad new ./path/to/myscript           # relative path from cwd
+```
+
+### Options
+
+| Option | Short | Description |
+|--------|-------|-------------|
+| `--library` | `-l` | Create in your script library instead of the current directory |
+| `--kind <kind>` | `-k` | Script kind: `program` (default) or `sql` |
+| `--sdk <version>` | `-s` | Set the target .NET SDK version |
+| `--connection <name>` | `-c` | Set the data connection |
+| `--optimize` | `-O` | Enable compiler optimizations |
+| `--aspnet` | | Reference ASP.NET assemblies |
+| `--force` | `-f` | Overwrite an existing file without prompting |
+
+If a file with the same name already exists and `--force` is not used, you are prompted to overwrite, rename, or cancel.
+
+```bash
+npad new myquery --kind sql
+npad new myscript -s 9 -l
+npad new myscript -f              # overwrite without prompt
+```
+
+</Accordion>
+
+<Accordion title="npad list — list scripts">
+
+**Alias:** `ls`
+
+Lists all scripts found in your configured scripts library. You can configure the library location via `npad settings` or through the NetPad GUI.
+
+```bash
+npad list
+npad ls       # alias
+```
+
+</Accordion>
+
+<Accordion title="npad show — inspect a script">
+
+Prints a script's metadata and source code.
+
+```bash
+npad show /path/to/myscript.netpad   # by path
+npad show myscript                   # search library by name
+npad show                            # select from a list
+```
+
+</Accordion>
+
+<Accordion title="npad info — environment information">
+
+Prints information about NetPad and the current environment, including the build cache location on disk.
+
+```bash
+npad info
+```
+
+</Accordion>
+
+<Accordion title="npad cache — manage the build cache">
+
+Manages the script build cache. The cache stores compiled builds so subsequent runs of the same script are faster. See the **npad run** accordion above for full details on cache invalidation rules and the `NETPAD_CACHE_DIR` environment variable.
+
+**List cached builds:**
+
+```bash
+npad cache list
+npad cache ls       # alias
+```
+
+**Remove a specific cached build:**
+
+```bash
+npad cache rm 1           # by build number (from 'list' output)
+npad cache rm myscript    # by script name (case-insensitive)
+```
+
+**Remove all cached builds:**
+
+```bash
+npad cache clear
+```
+
+</Accordion>
+
+<Accordion title="npad logs — manage log files">
+
+**Alias:** `log`
+
+Manages NetPad log files.
+
+**List log files:**
+
+```bash
+npad logs              # default action
+npad logs list
+npad logs ls           # alias
+```
+
+**Print a log file to stdout:**
+
+```bash
+npad logs show 1
+npad logs show 1 | grep ERROR
+```
+
+**Follow a log file (like `tail -f`):**
+
+```bash
+npad logs tail 1             # follow from the last 10 lines
+npad logs tail 1 -n 50       # show the last 50 lines, then follow
+```
+
+**Remove log files:**
+
+```bash
+npad logs rm 1         # remove log #1 (from 'list' output)
+npad logs clear        # remove all log files
+```
+
+</Accordion>
+
+<Accordion title="npad settings — view or edit settings">
+
+Views or edits NetPad settings.
+
+**Print settings as a table (default):**
+
+```bash
+npad settings
+npad settings show
+```
+
+**Print settings as JSON:**
+
+```bash
+npad settings show --json
+npad settings show -j      # short form
+```
+
+**Open settings in your default editor:**
+
+```bash
+npad settings edit
+```
+
+You can also configure the scripts library location here, which affects `npad list` and `npad new --library`.
+
+</Accordion>
+
+</AccordionGroup>

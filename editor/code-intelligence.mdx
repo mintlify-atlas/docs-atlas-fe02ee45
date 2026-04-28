@@ -1,0 +1,68 @@
+---
+title: "Code intelligence with OmniSharp"
+description: "OmniSharp powers C# language services in NetPad: IntelliSense, semantic highlighting, diagnostics, refactoring, and more — all cross-platform."
+---
+
+C# language services in NetPad are powered by [OmniSharp](https://github.com/OmniSharp/omnisharp-roslyn), a cross-platform, open-source language server for .NET. When you launch NetPad for the first time, OmniSharp is downloaded and configured automatically — no manual setup required.
+
+## Supported features
+
+OmniSharp provides a comprehensive set of language features directly inside the editor:
+
+<CardGroup cols={2}>
+  <Card title="Code Completion" icon="circle-check">
+    IntelliSense suggestions for types, members, keywords, and snippets as you type.
+  </Card>
+  <Card title="Semantic Highlighting" icon="highlighter">
+    Token colorization driven by the compiler's understanding of your code, not just syntax rules.
+  </Card>
+  <Card title="CodeLens" icon="eye">
+    Inline reference counts and metadata displayed above methods, classes, and members.
+  </Card>
+  <Card title="Inlay Hints" icon="tag">
+    Inline type and parameter name hints to improve readability without cluttering the source.
+  </Card>
+  <Card title="Hover documentation" icon="book-open">
+    XML documentation for any symbol shown in a tooltip on hover.
+  </Card>
+  <Card title="Go to implementation" icon="arrow-right">
+    Navigate directly to the implementation of an interface or abstract member.
+  </Card>
+  <Card title="Find References" icon="magnifying-glass">
+    List every location in your script that references a given symbol.
+  </Card>
+  <Card title="Find Symbol" icon="crosshairs">
+    Search for any symbol by name across the entire script and its dependencies.
+  </Card>
+  <Card title="Rename Symbol" icon="pencil">
+    Safely rename a symbol and update all references in one operation.
+  </Card>
+  <Card title="Action Suggestions" icon="wand-magic-sparkles">
+    Quick fixes, code actions, and refactoring suggestions at the cursor position.
+  </Card>
+  <Card title="Diagnostics" icon="triangle-exclamation">
+    Real-time compiler errors and warnings surfaced inline as you type.
+  </Card>
+  <Card title="Document Highlighting" icon="text-height">
+    All occurrences of the symbol under the cursor are highlighted in the editor.
+  </Card>
+  <Card title="Contextual code folding" icon="compress">
+    Fold regions, methods, classes, and other blocks based on the semantic structure of your code.
+  </Card>
+  <Card title="Format document / selection / on-type" icon="align-left">
+    Apply consistent code formatting to the entire document, a selection, or automatically as you type.
+  </Card>
+</CardGroup>
+
+## OmniSharp issues
+
+OmniSharp occasionally enters a bad state and stops responding correctly. If IntelliSense suggestions disappear or diagnostics stop updating, restart the OmniSharp server from the editor Command Palette:
+
+1. Press **F1** to open the Command Palette.
+2. Search for and run **Developer: Restart OmniSharp Server**.
+
+<Tip>
+  After restarting, wait a couple of seconds for OmniSharp to reinitialise before expecting suggestions to appear again.
+</Tip>
+
+If the issue persists after restarting OmniSharp, try restarting NetPad entirely. If the problem continues, see the [Troubleshooting](/troubleshooting) page for further guidance.

@@ -1,81 +1,63 @@
 ---
-title: "Quickstart"
-description: "Start building awesome documentation in minutes"
-icon: 'rocket'
+title: "Get started with NetPad"
+description: "Learn how to write and run your first C# script with NetPad in under two minutes, from install to first output."
 ---
 
-## Get started in three steps
+NetPad is designed to get you from zero to running C# code as fast as possible. This guide walks you through installing the prerequisites, opening NetPad, and running your first script.
 
-Get your documentation site running locally and make your first customization.
+<Steps>
+  <Step title="Install .NET SDK">
+    NetPad requires the [.NET SDK](https://dotnet.microsoft.com/en-us/download) v6 or later to compile and run scripts. Download and install it for your platform before proceeding.
 
-### Step 1: Set up your local environment
+    To verify your installation, run:
 
-<AccordionGroup>
-  <Accordion icon="copy" title="Clone your docs locally">
-    During the onboarding process, you created a GitHub repository with your docs content if you didn't already have one. You can find a link to this repository in your [dashboard](https://dashboard.mintlify.com).
-    
-    To clone the repository locally so that you can make and preview changes to your docs, follow the [Cloning a repository](https://docs.github.com/en/repositories/creating-and-managing-repositories/cloning-a-repository) guide in the GitHub docs.
-  </Accordion>
-  <Accordion icon="rectangle-terminal" title="Start the preview server">
-    1. Install the Mintlify CLI: `npm i -g mint`
-    2. Navigate to your docs directory and run: `mint dev`
-    3. Open `http://localhost:3000` to see your docs live!
-    
-    <Tip>Your preview updates automatically as you edit files.</Tip>
-  </Accordion>
-</AccordionGroup>
+    ```bash
+    dotnet --version
+    ```
+  </Step>
+  <Step title="Download and install NetPad">
+    Download the latest installer for your platform from the [GitHub Releases](https://github.com/tareqimbasher/NetPad/releases) page. Two variants are available — Electron (stable) and Native/vNext (Tauri-based, lighter). Both have the same features; choose either.
 
-### Step 2: Deploy your changes
+    See [Install NetPad](/installation) for platform-specific notes, including the macOS unsigned-app workaround and Windows Defender false positives for the vNext build.
+  </Step>
+  <Step title="Write your first script">
+    Open NetPad and create a new script. Type the following into the editor:
 
-<AccordionGroup>
-  <Accordion icon="github" title="Install our GitHub app">
-    Install the Mintlify GitHub app from your [dashboard](https://dashboard.mintlify.com/settings/organization/github-app).
-    
-    Our GitHub app automatically deploys your changes to your docs site, so you don't need to manage deployments yourself.
-</Accordion>
-<Accordion icon="palette" title="Update your site name and colors">
-    For a first change, let's update the name and colors of your docs site.
+    ```csharp
+    var greeting = "Hello, NetPad!";
+    greeting.Dump();
 
-    1. Open `docs.json` in your editor.
-    2. Change the `"name"` field to your project name.
-    3. Update the `"colors"` to match your brand.
-    4. Save and see your changes instantly at `http://localhost:3000`.
+    var numbers = Enumerable.Range(1, 10).ToList();
+    numbers.Dump("First 10 numbers");
+    ```
 
-    <Tip>Try changing the primary color to see an immediate difference!</Tip>
-  </Accordion>
-</AccordionGroup>
+    `Dump()` is NetPad's method for sending any value to the results console. You can call it on any object, and pass an optional label as the first argument.
+  </Step>
+  <Step title="Run the script">
+    Click the **Run** button in the toolbar, or press **F5**. Your output appears immediately in the results panel below the editor — no build step, no project file, no waiting.
+  </Step>
+  <Step title="Explore next steps">
+    Now that you've run your first script, dig into what makes NetPad useful day-to-day:
 
-### Step 3: Go live
-
-<Accordion icon="rocket" title="Publish your docs">
-  1. Commit and push your changes.
-  2. Your docs will update and be live in moments!
-</Accordion>
+    - Learn more about [`Dump()` and output visualization](/output/dump)
+    - [Connect to a database](/data/connections) and query it with LINQ or SQL
+    - [Run scripts from the terminal](/cli/overview) using the `npad` CLI
+  </Step>
+</Steps>
 
 ## Next steps
 
-Now that you have your docs running, explore these key features:
-
 <CardGroup cols={2}>
-
-<Card title="Write Content" icon="pen-to-square" href="/essentials/markdown">
-  Learn MDX syntax and start writing your documentation.
-</Card>
-
-<Card title="Customize style" icon="palette" href="/essentials/settings">
-  Make your docs match your brand perfectly.
-</Card>
-
-<Card title="Add code examples" icon="square-code" href="/essentials/code">
-  Include syntax-highlighted code blocks.
-</Card>
-
-<Card title="API documentation" icon="code" href="/api-reference/introduction">
-  Auto-generate API docs from OpenAPI specs.
-</Card>
-
+  <Card title="Writing scripts" icon="file-code" href="/scripting/writing-scripts">
+    Manage namespaces, select .NET SDK versions, and organize your script library.
+  </Card>
+  <Card title="Dump() and output" icon="chart-bar" href="/output/dump">
+    Visualize objects, export results, and customize the results console.
+  </Card>
+  <Card title="Data connections" icon="database" href="/data/connections">
+    Connect to SQL Server, PostgreSQL, SQLite, Oracle, and more.
+  </Card>
+  <Card title="CLI" icon="terminal" href="/cli/overview">
+    Run scripts and inline C# code directly from your terminal with `npad`.
+  </Card>
 </CardGroup>
-
-<Note>
-  **Need help?** See our [full documentation](https://mintlify.com/docs) or join our [community](https://mintlify.com/community).
-</Note>

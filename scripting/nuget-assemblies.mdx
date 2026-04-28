@@ -1,0 +1,62 @@
+---
+title: "NuGet packages and assembly references"
+description: "Add NuGet packages from public or private feeds and reference local assemblies directly from within your NetPad scripts."
+---
+
+NetPad lets you enrich your scripts with external dependencies — either NuGet packages downloaded from a feed or your own compiled assemblies from disk. Both are managed per script through the script properties window.
+
+## Adding NuGet packages
+
+### Opening the Package Manager
+
+Press **F4** (or click the wrench icon in the toolbar) to open the script properties window, then select the **Packages** tab.
+
+The Package Manager is split into three columns:
+
+- **Left column** — your local package cache. These are packages you have already downloaded; they are available offline.
+- **Middle column** — search and download packages from configured NuGet repositories.
+- **Right column** — details about the currently selected package, including version history and description.
+
+### Selecting namespaces
+
+After adding a package to your script, switch to the **References** tab and select the package. NetPad will display all namespaces available in that package's assembly. Checking a namespace automatically adds it to your script's active `using` directives.
+
+### Package cache directory
+
+NetPad downloads and caches packages in a dedicated directory on your machine. To view or change this location, go to **Settings > General > Folders > Package Cache**. You can also purge (clear) the cache entirely from within the Package Manager.
+
+### Adding custom NuGet sources
+
+NetPad recognizes any additional NuGet sources defined in your `NuGet.Config` file. There is no in-app UI for managing sources, but you can add them by editing the file directly. See the [NuGet documentation](https://learn.microsoft.com/en-us/nuget/consume-packages/configuring-nuget-behavior#config-file-locations-and-uses) for the default location of `NuGet.Config` on your platform.
+
+## Referencing assemblies
+
+You can reference your own compiled assemblies directly without publishing them to a NuGet feed.
+
+<Steps>
+  <Step title="Open script properties">
+    Press **F4** or click the wrench icon to open the script properties window.
+  </Step>
+  <Step title="Go to the References tab">
+    Select the **References** tab.
+  </Step>
+  <Step title="Browse for the assembly">
+    Click **Browse** and select the `.dll` file you want to reference. The assembly is added to the script immediately.
+  </Step>
+</Steps>
+
+If the assembly you selected depends on other assemblies, NetPad will attempt to load them automatically, provided the dependencies are located in the same directory as the target `.dll`. You can also add dependency assemblies manually through the same **References** tab.
+
+## InternalsVisibleTo
+
+NetPad compiles each script into an assembly named `NetPadScript`.
+
+<Note>
+  Because scripts compile to an assembly named `NetPadScript`, you can expose the internal types of your own assemblies to scripts by adding the following attribute to your assembly's source code.
+</Note>
+
+```csharp
+[InternalsVisibleTo("NetPadScript")]
+```
+
+Add this attribute to any assembly whose internals you want to access from within a NetPad script, then rebuild and re-reference the assembly.

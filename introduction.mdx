@@ -1,0 +1,44 @@
+---
+title: "What is NetPad?"
+description: "NetPad is a cross-platform, open-source C# editor and playground. Run C# scripts instantly without managing a .NET project."
+---
+
+NetPad is an open-source, cross-platform C# playground that lets you write and run C# code instantly — no project files, no solution setup, no boilerplate. If you've used LINQPad, NetPad covers the same ground while being free, open-source, and available on Windows, macOS, and Linux. It's built for developers who want to prototype ideas quickly, query databases with LINQ or SQL, visualize data, or just experiment with C# without the overhead of a full IDE project.
+
+## Key features
+
+<CardGroup cols={2}>
+  <Card title="Scripting" icon="file-code" href="/scripting/writing-scripts">
+    Write, save, and run scripts with per-script .NET SDK version selection and automatic session restore on launch.
+  </Card>
+  <Card title="Output & visualization" icon="chart-bar" href="/output/dump">
+    Dump complex objects to a results console, export to Excel or HTML, and customize output styling.
+  </Card>
+  <Card title="Data connections" icon="database" href="/data/connections">
+    Connect to databases and query them using LINQ or SQL directly from your scripts.
+  </Card>
+  <Card title="Code intelligence" icon="brain" href="/editor/code-intelligence">
+    Full OmniSharp-powered code completion, semantic highlighting, inlay hints, go-to definition, rename, and more.
+  </Card>
+  <Card title="CLI" icon="terminal" href="/cli/overview">
+    Run scripts, standalone C# files, and inline code from the terminal using the `npad` CLI tool.
+  </Card>
+  <Card title="NuGet & assemblies" icon="box-archive" href="/scripting/nuget-assemblies">
+    Add NuGet packages to any script or reference assemblies directly from disk.
+  </Card>
+</CardGroup>
+
+## How it works
+
+NetPad runs a .NET backend that compiles and executes your C# scripts on demand. The frontend is built with Aurelia 2 (TypeScript) and communicates with the backend over a local HTTP connection. This architecture means NetPad can be packaged and run in three ways:
+
+- **Electron desktop app** — the current stable release, using ElectronSharp to wrap the web UI in a native window
+- **Native desktop app (vNext)** — a lighter alternative built with Tauri that uses fewer system resources; planned to become the primary distribution
+- **Web application** — the same UI accessible in a browser when running NetPad as a local web server
+
+## Requirements
+
+You need the following installed before running NetPad:
+
+- [.NET SDK](https://dotnet.microsoft.com/en-us/download) v6 or later
+- For database connections: [EF Core tools](https://learn.microsoft.com/en-us/ef/core/cli/dotnet) (`dotnet tool install --global dotnet-ef`)

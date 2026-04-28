@@ -1,0 +1,137 @@
+---
+title: "The Util class: scripting helpers"
+description: "The Util static class is available in every NetPad script and provides built-in helpers for caching, environment access, output, secrets, data protection, and host lifecycle control."
+---
+
+Every NetPad script has access to a built-in static `Util` class that bundles commonly needed scripting helpers into one convenient place. You do not need to import or instantiate anything — `Util` is always in scope.
+
+<AccordionGroup>
+
+  <Accordion title="Environment" icon="circle-info">
+    Access metadata about the current script and its execution environment, and measure elapsed time since the script started:
+
+    ```csharp
+    Util.Script.Dump();
+    Util.Environment.Dump();
+    Util.Stopwatch.Elapsed.Dump();
+    ```
+
+    - `Util.Script` — information about the currently running script (name, path, etc.).
+    - `Util.Environment` — runtime environment details.
+    - `Util.Stopwatch` — a `Stopwatch` that starts when the script begins executing. Use `Elapsed` to measure how long a script has been running.
+  </Accordion>
+
+  <Accordion title="Caching" icon="database">
+    `Util.Cache` lets you store and retrieve values across statements within a single run. This is useful for avoiding repeated expensive operations such as database calls or file reads:
+
+    ```csharp
+    var albums = Util.Cache.GetOrAdd("albums", () => Albums.ToArray());
+    ```
+
+    The first time this line runs, `GetOrAdd` calls the factory function and stores the result under `"albums"`. On subsequent calls in the same run, the cached value is returned immediately.
+
+    Additional cache methods — including `Set`, `Get`, `TryGet`, and `Remove` — are available via IntelliSense and are fully documented in their XML doc comments.
+  </Accordion>
+
+  <Accordion title="Opening files, folders, and URLs" icon="arrow-up-right-from-square">
+    Open files, directories, and web URLs using the system's default application handlers without leaving your script:
+
+    ```csharp
+    Util.OpenFile("/path/img.png");
+    Util.OpenDirectory("/path/dir");
+    Util.OpenUrl("https://github.com");
+    ```
+
+    These calls are non-blocking — execution continues immediately after the application or browser opens.
+  </Accordion>
+
+  <Accordion title="Dumping output" icon="terminal">
+    `Util.Dump()` is the static equivalent of the `.Dump()` extension method and accepts the same parameters:
+
+    ```csharp
+    Util.Dump<T>(
+        T? o,
+        string? title = null,
+        string? css = null,
+        string? code = null,
+        int? clear = null);
+
+    // Or pass a DumpOptions object
+    Util.Dump<T>(T? o, DumpOptions options);
+    ```
+
+    Dump a syntax-highlighted code snippet directly. Optionally pass a language code for highlight.js (defaults to `"auto"`):
+
+    ```csharp
+    Util.DumpCode("<h1>Hello</h1>");             // language auto-detected
+    Util.DumpCode(myJsonString, "json");          // explicit language
+    Util.DumpCode(myCssString, "css");
+    ```
+
+    Render raw HTML into the output pane:
+
+    ```csharp
+    Util.RawHtml("<h1>Heading 1</h1>");
+    Util.RawHtml(XElement.Parse("<h1>Heading 1</h1>"));
+    ```
+
+    For full details on all `Dump()` parameters and media support, see the [Dump() reference](/output/dump).
+  </Accordion>
+
+  <Accordion title="User secrets" icon="key">
+    Secrets are encrypted strings — such as API keys or passwords — that you can store once and retrieve by key from any script. Use `Util.Secrets.Get()` to read a stored secret:
+
+    ```csharp
+    string apiKey = Util.Secrets.Get("my-api-key");
+    ```
+
+    You can also manage secrets programmatically using the other methods on `Util.Secrets`:
+
+    ```csharp
+    // Store or update a secret
+    Util.Secrets.Save("my-api-key", "abc123");
+
+    // List all stored secrets
+    UserSecret[] all = Util.Secrets.List();
+
+    // Retrieve a secret object (returns null if not found)
+    UserSecret? secret = Util.Secrets.GetSecret("my-api-key");
+
+    // Delete by key
+    bool deleted = Util.Secrets.Delete("my-api-key");
+
+    // Delete by predicate
+    Util.Secrets.Delete(s => s.Key.StartsWith("temp-"));
+    ```
+
+    Secrets are also accessible from the **Secrets** pane in the NetPad UI.
+  </Accordion>
+
+  <Accordion title="Data protection" icon="lock">
+    Encrypt and decrypt arbitrary strings or byte arrays using the .NET Data Protection APIs:
+
+    ```csharp
+    string encrypted = Util.Protect("my secret");
+    string decrypted = Util.Unprotect(encrypted);
+    ```
+
+    Both `Util.Protect` and `Util.Unprotect` also accept `byte[]` arguments for binary data.
+  </Accordion>
+
+  <Accordion title="Host lifecycle" icon="power-off">
+    Control how the script host process behaves during and between runs:
+
+    ```csharp
+    // Restart the host process before every run, clearing all persisted state
+    Util.RestartHostOnEveryRun = true; // default: false
+
+    // Immediately terminate the running script and its host process
+    Util.Terminate();
+    ```
+
+    By default, the host process persists between runs so that static state, caches, and open connections survive. Set `RestartHostOnEveryRun = true` when you need a completely clean slate on each execution.
+
+    Call `Util.Terminate()` to stop execution early — for example, after a fatal error or once a long-running loop has produced enough output.
+  </Accordion>
+
+</AccordionGroup>

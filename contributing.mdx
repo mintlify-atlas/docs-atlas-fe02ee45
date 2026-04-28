@@ -1,0 +1,187 @@
+---
+title: "Contributing to NetPad"
+description: "How to contribute to NetPad: report bugs, submit pull requests, build from source, run tests, and follow the project's code style guidelines."
+---
+
+NetPad welcomes contributions of all kinds — bug reports, feature requests, documentation improvements, and code changes. This page explains how to get started, how the project is structured, and what to check before opening a pull request.
+
+<Note>
+  The [`just`](https://github.com/casey/just) command runner is recommended. A `justfile` ships with the repository containing recipes for building, running, testing, and linting. Run `just` with no arguments to list all available tasks. If you prefer not to install `just`, equivalent raw commands are shown in the expandable sections below each step.
+</Note>
+
+## How to contribute
+
+- **Report bugs or request features** via the [GitHub issue tracker](https://github.com/tareqimbasher/NetPad/issues). Include steps to reproduce for bugs and a clear rationale for feature requests.
+- **Submit code changes** by forking the repository, creating a branch, making your changes, and opening a pull request against the `main` branch.
+  - Use the `feat/` prefix for new features: `feat/my-new-feature`
+  - Use the `fix/` prefix for bug fixes: `fix/my-fix`
+  - Write commit messages in the imperative mood: `Add contributing guidelines`
+  - Include a short description of what changed and the related issue number (if applicable) in the PR body.
+- **Ask questions** on the [NetPad Discord server](https://discord.gg/FrgzNBYQFW).
+
+By contributing you agree that your changes will be licensed under the [MIT license](https://github.com/tareqimbasher/NetPad/blob/main/LICENSE).
+
+## Project structure
+
+NetPad has a .NET backend (C#) and an [Aurelia 2](https://aurelia.io/) TypeScript frontend. The backend handles script compilation, execution, and data connections; the frontend provides the editor UI. The frontend can be hosted in different shells: a web browser, an Electron desktop app, or a Tauri native desktop app.
+
+```text
+src/
+├── Core/NetPad.Runtime           # Core runtime: script execution, compilation, data connections
+├── Apps/
+│   ├── NetPad.Apps.App           # ASP.NET Core host + SPA frontend
+│   ├── NetPad.Apps.Common        # Shared app services, CQRS handlers, EF Core data drivers
+│   ├── NetPad.Apps.Cli           # CLI tool (npad)
+│   ├── NetPad.Apps.ScriptHost    # Separate process for isolated script execution
+│   ├── NetPad.Apps.Shells.Electron
+│   ├── NetPad.Apps.Shells.Tauri
+│   └── NetPad.Apps.Shells.Web
+├── Plugins/NetPad.Plugins.OmniSharp  # Code intelligence (IntelliSense, diagnostics)
+└── Tests/                        # Test projects mirror the main project structure
+```
+
+## Prerequisites
+
+Before building, install the following:
+
+- [Node.js](https://nodejs.org/en/download) v22 or later
+- [.NET SDK](https://dotnet.microsoft.com/en-us/download/dotnet/9.0) 9.x
+- [EF Core tools](https://learn.microsoft.com/en-us/ef/core/cli/dotnet): `dotnet tool install --global dotnet-ef`
+- Rust toolchain — only required when contributing to the Tauri shell. See the [Tauri prerequisites](https://v2.tauri.app/start/prerequisites/) for platform-specific system dependencies.
+
+After cloning the repository, install all frontend dependencies:
+
+```bash
+just npm-install-all
+```
+
+<Accordion title="Without just">
+```bash
+npm install --prefix src/Apps/NetPad.Apps.App/App
+npm install --prefix src/Apps/NetPad.Apps.App/ElectronHostHook
+npm install --prefix src/Apps/NetPad.Apps.Shells.Tauri/TauriApp
+```
+</Accordion>
+
+## Build and run
+
+<Tabs>
+  <Tab title="Web browser">
+    Run the frontend and backend in two separate terminals, then open [http://localhost:57940](http://localhost:57940) in your browser.
+
+    ```bash
+    # Terminal 1: frontend
+    just web-run-frontend
+
+    # Terminal 2: backend
+    just web-run-backend
+    ```
+
+    <Note>
+      Creating new SQLite database connections is not supported when running NetPad in a browser.
+    </Note>
+
+    <Accordion title="Without just">
+    ```bash
+    # Terminal 1: frontend
+    cd src/Apps/NetPad.Apps.App/App
+    npm run start-web
+
+    # Terminal 2: backend
+    cd src/Apps/NetPad.Apps.App
+    dotnet watch run --environment Development
+    ```
+    </Accordion>
+  </Tab>
+
+  <Tab title="Electron">
+    The Electron backend requires the `electron-sharp` dotnet tool:
+
+    ```bash
+    dotnet tool install ElectronSharp.CLI -g
+    ```
+
+    Then start the frontend and backend:
+
+    ```bash
+    # Terminal 1: frontend
+    just electron-run-frontend
+
+    # Terminal 2: backend
+    just electron-run-backend
+    ```
+
+    <Note>
+      The first `electron-sharp start` is slow because it downloads Electron binaries. Subsequent runs are much faster.
+    </Note>
+
+    <Accordion title="Without just">
+    ```bash
+    # Frontend
+    cd src/Apps/NetPad.Apps.App/ElectronHostHook && npm install
+    cd ../App && npm install
+    npm start
+
+    # Backend
+    cd src/Apps/NetPad.Apps.App
+    electron-sharp start /watch /manifest electron.manifest.js
+    ```
+    </Accordion>
+  </Tab>
+
+  <Tab title="Tauri">
+    Building the Tauri shell requires the Rust toolchain. See the [Tauri prerequisites](https://v2.tauri.app/start/prerequisites/) for platform-specific system dependencies.
+
+    ```bash
+    # Terminal 1: backend
+    just tauri-run-backend
+
+    # Terminal 2: Tauri frontend
+    just tauri-run-frontend
+    ```
+
+    <Accordion title="Without just">
+    ```bash
+    # Terminal 1: backend
+    cd src/Apps/NetPad.Apps.App
+    dotnet watch run --environment Development --tauri
+
+    # Terminal 2: Tauri frontend
+    cd src/Apps/NetPad.Apps.Shells.Tauri/TauriApp
+    npm install
+    npx tauri dev
+    ```
+    </Accordion>
+  </Tab>
+</Tabs>
+
+## Running tests
+
+```bash
+# .NET tests (unit tests only)
+just dotnet-test
+
+# JavaScript tests
+just js-test
+
+# All tests, lints, and checks
+just check-all
+```
+
+<Note>
+  Integration tests use [Testcontainers](https://testcontainers.com/) and require Docker. They are excluded from `just dotnet-test` by default. To include them, run `just dotnet-test-all`.
+</Note>
+
+To run a specific .NET test by name:
+
+```bash
+dotnet test src --filter "FullyQualifiedName~ClassName.MethodName"
+```
+
+## Code style
+
+- **C#**: `TreatWarningsAsErrors` is enabled globally. Your code must compile without warnings. Run `just dotnet-format` to auto-format before submitting.
+- **JavaScript/TypeScript**: Run `just js-lint` to check for linting issues.
+- **Rust** (Tauri shell only): Run `just rust-lint` to check formatting and lint Rust code, or `just rust-format` to auto-format.
+
+Before opening a pull request, run `just check-all` to validate tests and linting in one step.
